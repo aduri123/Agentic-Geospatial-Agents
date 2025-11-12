@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Agentic Geospatial • AI Agents (Rich, Debug‑Fixed)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{ --bg:#ffffff; --ink:#101828; --muted:#667085; --navy:#0b3558; --teal:#159e99; --line:#e4e7ec; --tab:#f7f8fa; --tab-bd:#d7dbe3; --chip:#f8fafc; --chip-bd:#dce3ee; --chip-txt:#0f172a; --head:#f1f5f9; }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:linear-gradient(180deg,#fff 0%,#f6f8fb 100%);color:var(--ink)}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(circle at 1px 1px,rgba(11,53,88,.05) 1px,transparent 0);background-size:22px 22px;opacity:.35}
+  header{padding:18px 20px;border-bottom:1px solid rgba(255,255,255,.2);position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,#0b3558 0%,#159e99 100%);box-shadow:0 4px 10px rgba(0,0,0,.15)}
+  h1{margin:0;font-size:28px;font-weight:800;letter-spacing:.2px;color:#fff;line-height:1.2;text-shadow:0 1px 1px rgba(0,0,0,.2)}
+  main{padding:16px}
+  .tabs{display:flex;gap:10px;overflow:auto;padding:10px 0;margin:0 auto 10px;max-width:1200px}
+  .tab{white-space:nowrap;border:1px solid var(--tab-bd);background:linear-gradient(145deg,#f9fafb,#eef2f6);color:#0b2940;border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer;user-select:none;box-shadow:0 1px 2px rgba(16,24,40,.08);transition:transform .15s ease,background .15s ease}
+  .tab:hover{transform:translateY(-1px)}
+  .tab.active{outline:2px solid var(--teal);background:#eef7f6;color:#064a49}
+  .legend{display:flex;gap:8px;flex-wrap:wrap;margin:8px auto 16px;max-width:1200px}
+  .chip{background:linear-gradient(145deg,#f9fafb,#eef2f6);border:1px solid var(--chip-bd);color:#0b3558;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:500;box-shadow:0 1px 2px rgba(16,24,40,.08);transition:transform .15s ease}
+  .chip:hover{transform:scale(1.04)}
+  .card{max-width:1200px;margin:16px auto;background:#fff;border:1px solid #d0d7e2;border-radius:18px;box-shadow:0 6px 18px rgba(15,23,42,.08);padding:22px;position:relative}
+  .card::after{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+  .card-header{display:flex;align-items:center;gap:12px}
+  .title{font-size:20px;margin:0;color:#0b2940;font-weight:700}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:16px}
+  @media(max-width:920px){.grid{grid-template-columns:1fr}}
+  .cbox{position:relative;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 1px 3px rgba(16,24,40,.06);transition:box-shadow .2s ease,transform .2s ease}
+  .cbox:hover{box-shadow:0 6px 16px rgba(16,24,40,.12);transform:translateY(-1px)}
+  .cbox::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--teal)}
+  .cbox-head{background:linear-gradient(90deg,#f5f8fb,#edf3f7);padding:10px 12px 9px 14px;border-bottom:1px solid #e4e9f0}
+  .cbox-head h3{margin:0;font-size:13px;color:var(--navy);font-weight:600;letter-spacing:.2px}
+  .cbox-body{padding:12px 14px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips .chip{background:#fff;border:1px solid var(--chip-bd)}
+  footer{margin:22px auto 26px;max-width:1200px;color:var(--muted);font-size:12px;text-align:right}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .card,.tabs,.legend{animation:rise .25s ease both}
+</style>
+</head>
+<body>
+  <header>
+    <h1>Agentic Geospatial • AI Agents</h1>
+  </header>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="legend">
+    <span class="chip">Sense</span>
+    <span class="chip">Plan</span>
+    <span class="chip">Act</span>
+    <span class="chip">Reflect</span>
+    <span class="chip">Output</span>
+    <span class="chip">Technology &amp; Tools</span>
+  </div>
+
+  <main>
+    <section class="card" id="card">
+      <div class="card-header">
+        <h2 class="title" id="title">Loading…</h2>
+      </div>
+      <div class="grid">
+        <div class="cbox"><div class="cbox-head"><h3>Sense</h3></div><div class="cbox-body"><div class="chips" id="sense"></div></div></div>
+        <div class="cbox"><div class="cbox-head"><h3>Plan</h3></div><div class="cbox-body"><div class="chips" id="plan"></div></div></div>
+        <div class="cbox"><div class="cbox-head"><h3>Act</h3></div><div class="cbox-body"><div class="chips" id="act"></div></div></div>
+        <div class="cbox"><div class="cbox-head"><h3>Reflect</h3></div><div class="cbox-body"><div class="chips" id="reflect"></div></div></div>
+        <div class="cbox"><div class="cbox-head"><h3>Output</h3></div><div class="cbox-body"><div class="chips" id="output"></div></div></div>
+        <div class="cbox"><div class="cbox-head"><h3>Technology &amp; Tools</h3></div><div class="cbox-body"><div class="chips" id="tools"></div></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Aduri Sreenivas – MicroCenter Gulf</footer>
+
+<script>
+  // --- DATA --------------------------------------------------------------
+  const AGENTS = [
+    {
+      key:"urban",
+      title:"🏙️ Zoning & Land-Use Compliance Agent",
+      sense:[
+        "Parcels & zoning layers",
+        "IFC/BIM site files",
+        "Planning / spatial / regulatory constraint layers",
+        "Referenced policy clauses"
+      ],
+      plan:[
+        "Provide rule-based explanations for pass/fail outcomes",
+        "Maintain versioned change logs for reviewers",
+        "Detect and suggest missing or conflicting zoning inputs"
+      ],
+      act:[
+        "Run buffers, intersects, and measurements",
+        "Compute coverage/FAR, visualize conflicts",
+        "Prepare alternative layouts (where possible)"
+      ],
+      reflect:[
+        "Explain pass/fail with exact rule IDs",
+        "Keep a change log for reviewers",
+        "Suggest missing data or conflicting rules"
+      ],
+      output:[
+        "Pass/Fail with reasons",
+        "Map highlights & GeoJSON layer",
+        "List of fixes for quick approval"
+      ],
+      tools:[
+        "ArcGIS Pro · GPServer",
+        "ArcGIS Knowledge (openCypher)",
+        "ArcPy · ArcGIS API for Python",
+        "ArcGIS Dashboards"
+      ]
+    },
+    {
+      key:"infra",
+      title:"🏗️ Infrastructure Coordination Agent",
+      sense:[
+        "Utility corridors & protection zones",
+        "Road centerlines & right-of-way (ROW)",
+        "As-built drawings and allowed traffic windows",
+        "Nearby active permits and past NOC decisions"
+      ],
+      plan:[
+        "Find clashes with utilities and constraints",
+        "Choose a safe trench/duct path",
+        "Draft traffic diversion plan and reinstatement steps"
+      ],
+      act:[
+        "Trace along corridors and place work zones",
+        "Schedule inspections and notify stakeholders",
+        "Generate a NOC/permit request package"
+      ],
+      reflect:[
+        "Monitor SLAs, identify workflow blockers, and log on-site notes",
+        "Attach verified evidence photos and inspection reports from field crews",
+        "Analyze outcomes and recommend design or schedule adjustments to minimize impact"
+      ],
+      output:[
+        "Approved scope with milestones",
+        "Reinstatement checklist & certificate draft",
+        "Clear task list for crews and inspectors"
+      ],
+      tools:[
+        "ArcGIS Utility Network · Roads & Highways",
+        "Workflow Manager · Field Maps · Survey123",
+        "ArcGIS Pro · ArcGIS API for Python · ArcGIS Dashboards"
+      ]
+    },
+    {
+      key:"registry",
+      title:"🏠 Land Registry Agent",
+      sense:[
+        "Parcels, surveys, titles, encumbrances",
+        "Lineage tables & historical versions",
+        "Cadastre accuracy flags"
+      ],
+      plan:[
+        "Detect gaps/overlaps & mis-links",
+        "Verify survey-to-title-to-parcel relations",
+        "Prepare correction candidates"
+      ],
+      act:[
+        "Suggest geometry edits with reasons",
+        "Open adjudication tasks for land officers",
+        "Automatically record traceable audit entries"
+      ],
+      reflect:[
+        "Analyze approval and rejection patterns to improve adjudication accuracy",
+        "Detect and highlight recurring data or documentation issues for correction"
+      ],
+      output:[
+        "Registry consistency report",
+        "Proposed fixes with who/what/why",
+        "Clickable audit history"
+      ],
+      tools:[
+        "ArcGIS Pro (Survey)",
+        "ArcGIS Knowledge · GeoAnalytics",
+        "ArcPy · FastAPI",
+        "ArcGIS Dashboards"
+      ]
+    },
+    {
+      key:"env",
+      title:"🌿 Environmental Monitoring Agent",
+      sense:[
+        "Satellite/drone imagery & sensors",
+        "Protected areas, EIAs, buffer rules",
+        "Emissions & discharge limits"
+      ],
+      plan:[
+        "Score environmental sensitivity vs. activity impact",
+        "Set thresholds and monitoring frequency",
+        "Route enforcement or mitigation"
+      ],
+      act:[
+        "Detect land-use changes and regulatory exceedances",
+        "Send alerts & work orders",
+        "Generate mitigation steps"
+      ],
+      reflect:[
+        "Calibrate detection thresholds and alert levels based on observed outcomes",
+        "Continuously refine monitoring priorities and frequency using historical performance and trend analysis"
+      ],
+      output:[
+        "Compliance dashboard",
+        "Mitigation actions with locations",
+        "Evidence bundle (maps, photos, rules)"
+      ],
+      tools:[
+        "ArcGIS Image/Analyst",
+        "Deep Learning models (U‑Net, 3D U‑Net)",
+        "ArcGIS API for Python · ArcGIS Dashboards"
+      ]
+    },
+    {
+      key:"facilities",
+      title:"🏫 Facilities Operations Agent",
+      sense:[
+        "BMS/IoT telemetry and alarms",
+        "Asset inventory & floor plans",
+        "Open work orders and safety checks"
+      ],
+      plan:[
+        "Prioritize preventive maintenance",
+        "Score asset health & risk",
+        "Schedule crews by location"
+      ],
+      act:[
+        "Issue work orders, assign routes",
+        "Log inspections with QR/indoor maps",
+        "Escalate critical issues"
+      ],
+      reflect:[
+        "Track asset reliability (MTBF), repair time (MTTR), and maintenance costs to evaluate performance",
+        "Analyze patterns to recommend optimal strategies — replacement, repair, or preventive maintenance"
+      ],
+      output:[
+        "Higher uptime targets",
+        "Daily/weekly action list",
+        "Safety & compliance summaries"
+      ],
+      tools:[
+        "ArcGIS Indoors · Field Maps",
+        "Workflow Manager · ArcGIS Dashboards",
+        "ArcGIS API for Python"
+      ]
+    },
+    {
+      key:"change",
+      title:"🛰️ Change Detection Agent",
+      sense:[
+        "Drone imagery, LiDAR, and satellite feeds",
+        "AOIs, capture plans, and baselines",
+        "Auto-verify each detected change against rules, permits, land records, and utility works to label it as legal or unauthorized"
+      ],
+      plan:[
+        "Select model type (buildings, roads, vegetation) and the temporal window",
+        "Cross-check detections with zoning/permit/land-record/utility data",
+        "Set confidence thresholds for ‘authorized’ vs ‘unauthorized’"
+      ],
+      act:[
+        "Process orthos/point clouds to extract change footprints",
+        "Label each change Authorized/Unauthorized with reason codes",
+        "Open investigation tasks for Unauthorized cases"
+      ],
+      reflect:[
+        "Incorporate reviewer feedback to fine-tune detection thresholds and model parameters",
+        "Track false positives and false negatives to continuously improve classification accuracy and reliability"
+      ],
+      output:[
+        "Change map layers with Authorized/Unauthorized labels",
+        "Case list with reasons and evidence attachments",
+        "Investigation packets ready for field follow-up"
+      ],
+      tools:[
+        "ArcGIS Drone2Map · ArcGIS Pro (Image/3D) · ArcGIS Image",
+        "ArcGIS API for Python · GeoAnalytics",
+        "ArcGIS Dashboards"
+      ]
+    },
+    {
+      key:"municipal",
+      title:"🏛️ Municipal Service Agent",
+      sense:[
+        "Citizen complaints, permit requests, and work orders",
+        "Location, photos, and voice/WhatsApp inputs",
+        "Open data & service KPIs"
+      ],
+      plan:[
+        "Classify requests and prioritize by policy and SLA",
+        "Match the right crews (skills, equipment, availability) to each job",
+        "Plan routes and appointment windows"
+      ],
+      act:[
+        "Auto-dispatch and keep citizens informed",
+        "Generate bilingual forms/reports (Arabic & English)",
+        "Close tasks with proof of work (photos/GPS stamps)"
+      ],
+      reflect:[
+        "Analyze citizen ratings and service outcomes to measure satisfaction and response effectiveness",
+        "Update standard operating procedures (SOPs) and response playbooks based on performance insights and recurring issues"
+      ],
+      output:[
+        "Clear status for complaints, permits, and work orders",
+        "Faster service delivery with ETA updates",
+        "Performance dashboards for managers"
+      ],
+      tools:[
+        "ArcGIS Hub · Workflow Manager",
+        "ArcGIS Pro · ArcGIS Dashboards · ArcGIS API for Python"
+      ]
+    },
+    {
+      key:"resources",
+      title:"🌳 Natural Resources Agent",
+      sense:[
+        "Field observations and resource inventory surveys",
+        "Time-series from sensors/remote sensing"
+      ],
+      plan:[
+        "Assess condition and trends",
+        "Allocate resources to priority areas"
+      ],
+      act:[
+        "Create conservation/rehabilitation tasks",
+        "Coordinate field teams and surveys"
+      ],
+      reflect:[
+        "Evaluate conservation and resource management effectiveness against defined targets and KPIs",
+        "Adjust monitoring indicators and scheduling intervals based on field outcomes and seasonal trends"
+      ],
+      output:[
+        "Sustainability metrics & maps",
+        "Optimized action plans"
+      ],
+      tools:[
+        "Survey123 · ArcGIS Knowledge",
+        "ArcGIS API for Python · ArcGIS Dashboards"
+      ]
+    },
+    {
+      key:"realestate",
+      title:"🏢 Real Estate Intelligence Agent",
+      sense:[
+        "Zoning and registry data; comparable sales (comps) and transactions",
+        "Market signals, amenities, and transit access"
+      ],
+      plan:[
+        "Run valuation and risk checks",
+        "Identify opportunities and constraints"
+      ],
+      act:[
+        "Auto-generate investor and permit briefs",
+        "Verify documents and site context"
+      ],
+      reflect:[
+        "Update valuation models and pricing features based on actual sales outcomes and market response",
+        "Document and explain key assumptions used in valuation to enhance transparency and trust"
+      ],
+      output:[
+        "Concise market intelligence snapshots",
+        "Transparent valuation reports"
+      ],
+      tools:[
+        "ArcGIS Pro · ArcGIS Dashboards · GeoAnalytics",
+        "ArcGIS API for Python"
+      ]
+    }
+  ];
+
+  // --- RENDER ------------------------------------------------------------
+  const tabs = document.getElementById('tabs');
+  const title = document.getElementById('title');
+  const slots = {
+    sense:document.getElementById('sense'),
+    plan:document.getElementById('plan'),
+    act:document.getElementById('act'),
+    reflect:document.getElementById('reflect'),
+    output:document.getElementById('output'),
+    tools:document.getElementById('tools'),
+  };
+
+  function chip(txt){ const s=document.createElement('span'); s.className='chip'; s.textContent=txt; return s; }
+  function fill(list, arr){ list.innerHTML=''; (Array.isArray(arr)?arr:[]).forEach(x=>list.appendChild(chip(x))); }
+
+  function render(agent){
+    // Defensive: ensure all arrays exist to avoid runtime errors
+    const a = agent || {};
+    title.textContent = a.title || 'Untitled Agent';
+    fill(slots.sense, a.sense);
+    fill(slots.plan, a.plan);
+    fill(slots.act, a.act);
+    fill(slots.reflect, a.reflect);
+    fill(slots.output, a.output);
+    fill(slots.tools, a.tools);
+  }
+
+  function makeTabs(){
+    tabs.innerHTML='';
+    AGENTS.forEach((a,i)=>{
+      const t=document.createElement('button');
+      t.className='tab'+(i===0?' active':'');
+      // Keep tabs compact by trimming a leading emoji if present
+      let name = a.title;
+      try{ name = a.title.replace(/^\p{Extended_Pictographic}\s*/u,''); }catch{ /* ignore if unsupported */ }
+      t.textContent = name || a.title || `Agent ${i+1}`;
+      t.addEventListener('click',()=>{
+        document.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));
+        t.classList.add('active');
+        render(a);
+      });
+      tabs.appendChild(t);
+    });
+  }
+
+  // Build UI and render first agent
+  makeTabs();
+  render(AGENTS[0]);
+
+  // --- SELF‑TESTS (run AFTER functions exist) ----------------------------
+  (function selfTests(){
+    const required = ['title','sense','plan','act','reflect','output','tools'];
+
+    // Test 1: AGENTS exists and is non-empty
+    console.assert(Array.isArray(AGENTS) && AGENTS.length >= 1, 'AGENTS array missing or empty');
+
+    // Test 2: every agent has all required array fields and non-empty title
+    const badShape = AGENTS.filter(a => !a.title || required.some(k => !Array.isArray(a[k])));
+    console.assert(badShape.length === 0, 'Some agents are missing required fields or arrays', badShape);
+
+    // Test 3: title rendered equals first agent title
+    console.assert(document.getElementById('title').textContent === AGENTS[0].title, 'Initial render title mismatch');
+
+    // Test 4: tab count equals AGENTS length
+    console.assert(document.querySelectorAll('.tab').length === AGENTS.length, 'Tab count does not match agents length');
+
+    // Test 5: each slot chip count equals data length for first agent
+    const first = AGENTS[0];
+    const counts = {
+      sense: document.getElementById('sense').children.length === first.sense.length,
+      plan: document.getElementById('plan').children.length === first.plan.length,
+      act: document.getElementById('act').children.length === first.act.length,
+      reflect: document.getElementById('reflect').children.length === first.reflect.length,
+      output: document.getElementById('output').children.length === first.output.length,
+      tools: document.getElementById('tools').children.length === first.tools.length,
+    };
+    console.assert(Object.values(counts).every(Boolean), 'Rendered chip counts mismatch for first agent', counts);
+  })();
+</script>
+</body>
+</html>
